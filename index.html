@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111418">
+<title>Intercom Garupa</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#111418;--card:#1c2128;--ink:#f2f4f6;--mut:#9aa4ae;--acc:#ffb020;--ok:#35c46a;--bad:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 4px}
+h2{font-size:22px;margin:0 0 8px}
+p{margin:8px 0}.mut{color:var(--mut);font-size:15px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:16px;width:100%;min-height:56px;margin-top:12px;cursor:pointer;background:var(--card);color:var(--ink)}
+button.pri{background:var(--acc);color:#111}button.bad{background:var(--bad);color:#fff}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-top:16px}
+.step{display:none}.step.on{display:block}
+#qr{background:#fff;border-radius:12px;padding:12px;display:grid;place-items:center}
+#qr svg,#qr img{width:100%;height:auto;max-width:440px;image-rendering:pixelated}
+video{width:100%;border-radius:12px;background:#000;aspect-ratio:1;object-fit:cover}
+textarea{width:100%;font:13px monospace;background:#0b0d10;color:var(--ink);border:1px solid #333;border-radius:10px;padding:8px;min-height:80px}
+details{margin-top:12px}summary{cursor:pointer;color:var(--mut);padding:8px 0}
+.st{font-size:26px;font-weight:800;text-align:center;margin:20px 0 4px}
+.timer{text-align:center;font-size:44px;font-variant-numeric:tabular-nums;font-weight:800}
+.meter{height:14px;background:#0b0d10;border-radius:8px;overflow:hidden;margin:6px 0 14px}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+.err{color:var(--bad);font-weight:600}
+ol{padding-left:22px}li{margin:6px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<section class="step on" id="s-home">
+  <h1>Intercom Garupa</h1>
+  <p class="mut">Conversa de voz entre dois celulares pelo hotspot, sem internet.</p>
+  <div class="card">
+    <ol>
+      <li>Um celular liga o <b>hotspot</b> e o outro conecta nele.</li>
+      <li>Cada um pareia o fone do capacete no <b>próprio</b> celular.</li>
+      <li>Um toca em <b>Criar</b>, o outro em <b>Entrar</b>, e vocês leem o QR um do outro.</li>
+    </ol>
+  </div>
+  <button class="pri" id="bCreate">Criar conversa</button>
+  <button id="bJoin">Entrar na conversa</button>
+  <p class="err" id="homeErr"></p>
+  <p class="mut" id="offl"></p>
+</section>
+
+<section class="step" id="s-show">
+  <h2 id="showTitle">Mostre este código</h2>
+  <p class="mut" id="showHint"></p>
+  <div id="qr"></div>
+  <button class="pri" id="bNext">Ler o código do outro celular</button>
+  <details><summary>Sem câmera? Copiar o código em texto</summary>
+    <textarea id="codeOut" readonly></textarea>
+    <button id="bCopy">Copiar</button>
+  </details>
+  <button id="bCancel1">Cancelar</button>
+</section>
+
+<section class="step" id="s-scan">
+  <h2 id="scanTitle">Aponte para o QR do outro celular</h2>
+  <video id="cam" playsinline muted></video>
+  <p class="err" id="scanErr"></p>
+  <details><summary>Colar código em texto</summary>
+    <textarea id="codeIn" placeholder="Cole aqui o código"></textarea>
+    <button id="bPaste">Usar este código</button>
+  </details>
+  <button id="bCancel2">Cancelar</button>
+</section>
+
+<section class="step" id="s-call">
+  <div class="st" id="status">Conectando…</div>
+  <div class="timer" id="timer">00:00</div>
+  <p class="mut">Seu microfone</p><div class="meter"><i id="mMe"></i></div>
+  <p class="mut">Voz do outro</p><div class="meter"><i id="mThem"></i></div>
+  <button id="bMute">Mudo</button>
+  <button id="bSound" hidden class="pri">Toque para ativar o som</button>
+  <button class="bad" id="bHang">Desligar</button>
+  <p class="mut">Deixe esta tela aberta. A tela fica ligada enquanto a conversa estiver ativa.</p>
+</section>
+
+<audio id="remote" autoplay playsinline></audio>
+</main>
+
+<script src="qrcode.js"></script>
+<script src="jsQR.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let pc, local, role, wake, t0, tick, scanning = false, camStream, ac;
+
+const show = id => { document.querySelectorAll('.step').forEach(s => s.classList.toggle('on', s.id === id)); if (id !== 's-scan') stopCam(); };
+
+// ---------- código compacto (SDP comprimido) ----------
+const slim = sdp => sdp.split('\r\n').filter(l => !/^a=extmap|^a=candidate:.* tcp |^a=ice-options|^a=msid-semantic/.test(l)).join('\r\n');
+const b64u = u8 => { let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+async function pipe(u8, T){ const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+async function encode(type, sdp){
+  const raw = new TextEncoder().encode(slim(sdp));
+  if (window.CompressionStream) return 'IG' + type + 'z' + b64u(await pipe(raw, CompressionStream));
+  return 'IG' + type + 'r' + b64u(raw);
+}
+async function decode(code){
+  code = code.trim();
+  const m = /^IG([oa])([zr])(.+)$/.exec(code);
+  if (!m) throw new Error('Código não reconhecido');
+  let u8 = unb64u(m[3]);
+  if (m[2] === 'z') u8 = await pipe(u8, DecompressionStream);
+  let sdp = new TextDecoder().decode(u8);
+  if (!sdp.endsWith('\r\n')) sdp += '\r\n';
+  return { type: m[1] === 'o' ? 'offer' : 'answer', sdp };
+}
+
+// ---------- WebRTC ----------
+async function getMic(){
+  local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+  meter(local, $('mMe'));
+}
+function newPC(){
+  pc = new RTCPeerConnection({ iceServers: [] });
+  local.getTracks().forEach(t => pc.addTrack(t, local));
+  pc.ontrack = e => { const a = $('remote'); a.srcObject = e.streams[0]; a.play().catch(() => $('bSound').hidden = false); meter(e.streams[0], $('mThem')); };
+  pc.onconnectionstatechange = onState;
+  pc.oniceconnectionstatechange = onState;
+}
+function gathered(){
+  return new Promise(res => {
+    if (pc.iceGatheringState === 'complete') return res();
+    const to = setTimeout(res, 3000);
+    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(to); res(); } });
+  });
+}
+async function showCode(type, title, hint){
+  await gathered();
+  const code = await encode(type, pc.localDescription.sdp);
+  $('codeOut').value = code;
+  const q = qrcode(0, 'L'); q.addData(code, 'Byte'); q.make();
+  $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  $('showTitle').textContent = title; $('showHint').textContent = hint;
+  show('s-show');
+}
+
+async function start(asRole){
+  $('homeErr').textContent = '';
+  role = asRole;
+  try { await getMic(); } catch (e) { $('homeErr').textContent = 'Não consegui acessar o microfone: ' + e.message; return; }
+  newPC();
+  if (role === 'host') {
+    await pc.setLocalDescription(await pc.createOffer());
+    $('bNext').hidden = false;
+    await showCode('o', 'Passo 1: mostre este código', 'Peça para o outro celular tocar em "Entrar" e ler este QR. Depois toque no botão abaixo.');
+  } else {
+    $('scanTitle').textContent = 'Passo 1: leia o QR do celular que criou';
+    startScan();
+  }
+}
+
+async function useCode(code){
+  try {
+    const d = await decode(code);
+    if (role === 'guest' && d.type !== 'offer') throw new Error('Este é o código de resposta. Leia o primeiro código, do celular que tocou em "Criar".');
+    if (role === 'host' && d.type !== 'answer') throw new Error('Este é o seu próprio código. Leia o QR que apareceu no outro celular.');
+    await pc.setRemoteDescription(d);
+    if (role === 'guest') {
+      await pc.setLocalDescription(await pc.createAnswer());
+      $('bNext').hidden = true;
+      await showCode('a', 'Passo 2: mostre este código', 'Agora o outro celular lê este QR. A conversa começa sozinha.');
+    } else {
+      goCall();
+    }
+  } catch (e) { $('scanErr').textContent = e.message; scanning = true; loopScan(); }
+}
+
+// ---------- câmera / QR ----------
+async function startScan(){
+  $('scanErr').textContent = ''; $('codeIn').value = '';
+  show('s-scan');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const v = $('cam'); v.srcObject = camStream; await v.play();
+    scanning = true; loopScan();
+  } catch (e) { $('scanErr').textContent = 'Câmera indisponível. Use a opção de colar o código.'; }
+}
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+function loopScan(){
+  if (!scanning) return;
+  const v = $('cam');
+  if (v.readyState >= 2) {
+    const s = Math.min(v.videoWidth, v.videoHeight, 900);
+    const k = s / Math.min(v.videoWidth, v.videoHeight);
+    cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
+    cx.drawImage(v, 0, 0, cv.width, cv.height);
+    const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+    if (r && r.data.startsWith('IG')) { scanning = false; if (navigator.vibrate) navigator.vibrate(80); useCode(r.data); return; }
+  }
+  setTimeout(() => requestAnimationFrame(loopScan), 120);
+}
+function stopCam(){ scanning = false; if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
+
+// ---------- chamada ----------
+function goCall(){
+  show('s-call');
+  keepAwake();
+}
+function onState(){
+  if (!pc) return;
+  const s = pc.connectionState || pc.iceConnectionState;
+  const st = $('status');
+  if (s === 'connected' || pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+    if ($('s-call').classList.contains('on') === false) goCall();
+    st.textContent = 'Conectado'; st.style.color = 'var(--ok)';
+    if (!t0) { t0 = Date.now(); tick = setInterval(() => { const x = Math.floor((Date.now() - t0) / 1000); $('timer').textContent = String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); }, 1000); }
+  } else if (s === 'disconnected') { st.textContent = 'Sinal fraco, tentando…'; st.style.color = 'var(--acc)'; }
+  else if (s === 'failed') { st.textContent = 'Conexão perdida. Desligue e pareie de novo.'; st.style.color = 'var(--bad)'; }
+}
+async function keepAwake(){
+  try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pc && (!wake || wake.released)) keepAwake(); });
+
+function meter(stream, el){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const an = ac.createAnalyser(); an.fftSize = 512;
+    ac.createMediaStreamSource(stream).connect(an);
+    const d = new Uint8Array(an.fftSize);
+    (function f(){ an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); el.style.width = Math.min(100, m * 1.6) + '%'; requestAnimationFrame(f); })();
+  } catch (e) {}
+}
+
+function hang(){
+  stopCam();
+  if (pc) pc.close(); pc = null;
+  if (local) local.getTracks().forEach(t => t.stop()); local = null;
+  clearInterval(tick); t0 = null; $('timer').textContent = '00:00';
+  $('status').textContent = 'Conectando…'; $('status').style.color = '';
+  if (wake) wake.release().catch(() => {}); wake = null;
+  $('bMute').textContent = 'Mudo';
+  show('s-home');
+}
+
+$('bCreate').onclick = () => { ac?.resume(); start('host'); };
+$('bJoin').onclick = () => { ac?.resume(); start('guest'); };
+$('bNext').onclick = () => { $('scanTitle').textContent = 'Passo 3: leia o QR de resposta do outro celular'; startScan(); };
+$('bPaste').onclick = () => { scanning = false; useCode($('codeIn').value); };
+$('bCopy').onclick = () => { const t = $('codeOut'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => document.execCommand('copy')); };
+$('bCancel1').onclick = hang; $('bCancel2').onclick = hang; $('bHang').onclick = hang;
+$('bMute').onclick = () => { if (!local) return; const t = local.getAudioTracks()[0]; t.enabled = !t.enabled; $('bMute').textContent = t.enabled ? 'Mudo' : 'Mudo ativado (toque para falar)'; $('bMute').classList.toggle('pri', !t.enabled); };
+$('bSound').onclick = () => { $('remote').play().then(() => $('bSound').hidden = true).catch(() => {}); ac?.resume(); };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => { $('offl').textContent = 'Pronto para uso offline.'; }).catch(() => {});
+if (!window.RTCPeerConnection || !navigator.mediaDevices) $('homeErr').textContent = 'Este navegador não suporta chamadas. Use o Chrome (Android) ou o Safari (iPhone), por um link https.';
+window.__ig = { encode, decode, get pc(){ return pc; } };
+}
+</script>
+</body>
+</html>
