@@ -6,29 +6,33 @@
 <meta name="theme-color" content="#111418">
 <title>Intercom Garupa</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
 <style>
-:root{--bg:#111418;--card:#1c2128;--ink:#f2f4f6;--mut:#9aa4ae;--acc:#ffb020;--ok:#35c46a;--bad:#ff5a4f}
+:root{--bg:#111418;--card:#1c2128;--ink:#f2f4f6;--mut:#9aa4ae;--acc:#ffb020;--ok:#35c46a;--bad:#ff5a4f;--line:#2b323b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
-h1{font-size:30px;line-height:1.1;margin:8px 0 4px}
-h2{font-size:22px;margin:0 0 8px}
-p{margin:8px 0}.mut{color:var(--mut);font-size:15px}
-button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:16px;width:100%;min-height:56px;margin-top:12px;cursor:pointer;background:var(--card);color:var(--ink)}
-button.pri{background:var(--acc);color:#111}button.bad{background:var(--bad);color:#fff}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:30px;line-height:1.1;margin:8px 0 4px}h2{font-size:22px;margin:0 0 8px}h3{font-size:17px;margin:18px 0 6px}
+p{margin:8px 0}.mut{color:var(--mut);font-size:15px}.err{color:var(--bad);font-weight:600}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px;width:100%;min-height:54px;margin-top:12px;cursor:pointer;background:var(--card);color:var(--ink)}
+button.pri{background:var(--acc);color:#111}button.bad{background:var(--bad);color:#fff}button.sm{min-height:44px;padding:10px;margin-top:8px;font-size:15px;background:var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin-top:16px}
 .step{display:none}.step.on{display:block}
-#qr{background:#fff;border-radius:12px;padding:12px;display:grid;place-items:center}
-#qr svg,#qr img{width:100%;height:auto;max-width:440px;image-rendering:pixelated}
+#qr{background:#fff;border-radius:12px;padding:12px;display:grid;place-items:center}#qr svg{width:100%;height:auto;max-width:440px}
 video{width:100%;border-radius:12px;background:#000;aspect-ratio:1;object-fit:cover}
-textarea{width:100%;font:13px monospace;background:#0b0d10;color:var(--ink);border:1px solid #333;border-radius:10px;padding:8px;min-height:80px}
+textarea,select,input[type=text],input[type=password]{width:100%;font:16px system-ui,sans-serif;background:#0b0d10;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+textarea{font:13px monospace;min-height:80px}
 details{margin-top:12px}summary{cursor:pointer;color:var(--mut);padding:8px 0}
-.st{font-size:26px;font-weight:800;text-align:center;margin:20px 0 4px}
-.timer{text-align:center;font-size:44px;font-variant-numeric:tabular-nums;font-weight:800}
-.meter{height:14px;background:#0b0d10;border-radius:8px;overflow:hidden;margin:6px 0 14px}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
-.err{color:var(--bad);font-weight:600}
-ol{padding-left:22px}li{margin:6px 0}
+.st{font-size:24px;font-weight:800;text-align:center;margin:16px 0 0}.via{text-align:center;color:var(--mut);font-size:15px}
+.timer{text-align:center;font-size:42px;font-variant-numeric:tabular-nums;font-weight:800}
+.meter{height:12px;background:#0b0d10;border-radius:8px;overflow:hidden;margin:4px 0 10px}.meter i{display:block;height:100%;width:0;background:var(--ok)}
+.row{display:flex;align-items:center;gap:10px;margin:10px 0}.row label{flex:1}.row output{width:76px;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.sw input{width:26px;height:26px;accent-color:var(--acc)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg button{margin:0;font-size:15px;min-height:48px;padding:8px}.seg button.on{background:var(--acc);color:#111}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#444;vertical-align:middle;margin-right:6px}.dot.on{background:var(--ok)}
+ol{padding-left:22px}li{margin:6px 0}.tag{display:inline-block;background:#0b0d10;border-radius:8px;padding:2px 8px;font-size:14px;color:var(--acc)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -37,16 +41,24 @@ ol{padding-left:22px}li{margin:6px 0}
 
 <section class="step on" id="s-home">
   <h1>Intercom Garupa</h1>
-  <p class="mut">Conversa de voz entre dois celulares pelo hotspot, sem internet.</p>
-  <div class="card">
+  <p class="mut">Voz entre dois celulares pelo hotspot, com reconexão automática pela internet.</p>
+  <div id="pairedBox" hidden>
+    <div class="card"><p>Pareado. Este celular é o <span class="tag" id="roleTag"></span></p>
+      <p class="mut">Abra o app nos dois e toque em Conectar. Precisa de internet (hotspot ou dados) para se encontrarem sem QR.</p></div>
+    <button class="pri" id="bAuto">Conectar com o parceiro</button>
+  </div>
+  <div class="card" id="howBox">
     <ol>
-      <li>Um celular liga o <b>hotspot</b> e o outro conecta nele.</li>
+      <li>O celular A liga o <b>hotspot</b>, o B conecta nele.</li>
       <li>Cada um pareia o fone do capacete no <b>próprio</b> celular.</li>
-      <li>Um toca em <b>Criar</b>, o outro em <b>Entrar</b>, e vocês leem o QR um do outro.</li>
+      <li>A toca em <b>Criar</b>, B em <b>Entrar</b>, e vocês leem o QR um do outro.</li>
     </ol>
   </div>
-  <button class="pri" id="bCreate">Criar conversa</button>
-  <button id="bJoin">Entrar na conversa</button>
+  <h3 id="qrHead">Novo pareamento (QR)</h3>
+  <button id="bCreate">Criar conversa (celular A)</button>
+  <button id="bJoin">Entrar na conversa (celular B)</button>
+  <button id="bTest">Testar e ajustar o áudio</button>
+  <button class="sm" id="bForget" hidden>Esquecer pareamento</button>
   <p class="err" id="homeErr"></p>
   <p class="mut" id="offl"></p>
 </section>
@@ -56,9 +68,8 @@ ol{padding-left:22px}li{margin:6px 0}
   <p class="mut" id="showHint"></p>
   <div id="qr"></div>
   <button class="pri" id="bNext">Ler o código do outro celular</button>
-  <details><summary>Sem câmera? Copiar o código em texto</summary>
-    <textarea id="codeOut" readonly></textarea>
-    <button id="bCopy">Copiar</button>
+  <details><summary>Sem câmera? Código em texto</summary>
+    <textarea id="codeOut" readonly></textarea><button class="sm" id="bCopy">Copiar</button>
   </details>
   <button id="bCancel1">Cancelar</button>
 </section>
@@ -68,124 +79,474 @@ ol{padding-left:22px}li{margin:6px 0}
   <video id="cam" playsinline muted></video>
   <p class="err" id="scanErr"></p>
   <details><summary>Colar código em texto</summary>
-    <textarea id="codeIn" placeholder="Cole aqui o código"></textarea>
-    <button id="bPaste">Usar este código</button>
+    <textarea id="codeIn" placeholder="Cole aqui o código"></textarea><button class="sm" id="bPaste">Usar este código</button>
   </details>
   <button id="bCancel2">Cancelar</button>
 </section>
 
 <section class="step" id="s-call">
   <div class="st" id="status">Conectando…</div>
+  <div class="via" id="via">&nbsp;</div>
   <div class="timer" id="timer">00:00</div>
-  <p class="mut">Seu microfone</p><div class="meter"><i id="mMe"></i></div>
+  <p class="mut"><span class="dot" id="gateDot"></span>Seu microfone (enviado)</p><div class="meter"><i id="mMe"></i></div>
   <p class="mut">Voz do outro</p><div class="meter"><i id="mThem"></i></div>
   <button id="bMute">Mudo</button>
   <button id="bSound" hidden class="pri">Toque para ativar o som</button>
   <button class="bad" id="bHang">Desligar</button>
-  <p class="mut">Deixe esta tela aberta. A tela fica ligada enquanto a conversa estiver ativa.</p>
+  <p class="mut" id="sigInfo"></p>
+  <div id="slotCall"></div>
 </section>
+
+<section class="step" id="s-test">
+  <h2>Testar e ajustar o áudio</h2>
+  <p class="mut">Ligue "Ouvir meu microfone" com o capacete e o fone conectados. Fale e ajuste até a voz ficar clara e o vento sumir quando você não fala.</p>
+  <p class="mut"><span class="dot" id="gateDot2"></span>Microfone processado</p><div class="meter"><i id="mTest"></i></div>
+  <div id="slotTest"></div>
+  <button id="bBack">Voltar</button>
+</section>
+
+<div id="panel" class="card">
+  <h3 style="margin-top:0">Perfil de áudio</h3>
+  <div class="seg" id="presets">
+    <button data-p="cidade">Cidade</button><button data-p="estrada">Estrada</button><button data-p="vento">Vento forte</button>
+  </div>
+  <div class="sw"><label for="mon">Ouvir meu microfone (teste)</label><input type="checkbox" id="mon"></div>
+
+  <h3>Dispositivos</h3>
+  <label class="mut" for="micSel">Microfone</label><select id="micSel"></select>
+  <div id="outBox" hidden><label class="mut" for="outSel">Saída de som</label><select id="outSel"></select></div>
+  <p class="mut" id="outNote">A saída de som segue o sistema: com o fone Bluetooth conectado, o som vai para ele.</p>
+
+  <h3>Microfone (o que você envia)</h3>
+  <div class="row"><label for="hpf">Corte de vento (graves)</label><output id="hpfO"></output></div><input type="range" id="hpf" min="80" max="450" step="10">
+  <div class="row"><label for="gate">Portão de ruído</label><output id="gateO"></output></div><input type="range" id="gate" min="-75" max="-15" step="1">
+  <button class="sm" id="bCal">Calibrar ruído (fique 3 s em silêncio)</button><p class="mut" id="calInfo"></p>
+  <div class="row"><label for="gain">Volume do microfone</label><output id="gainO"></output></div><input type="range" id="gain" min="0.5" max="4" step="0.1">
+  <div class="row"><label for="pres">Clareza da voz</label><output id="presO"></output></div><input type="range" id="pres" min="0" max="10" step="1">
+  <div class="row"><label for="ratio">Compressão</label><output id="ratioO"></output></div><input type="range" id="ratio" min="1" max="12" step="1">
+
+  <h3>Voz recebida</h3>
+  <div class="row"><label for="vol">Volume</label><output id="volO"></output></div><input type="range" id="vol" min="0.5" max="4" step="0.1">
+  <div class="row"><label for="rpres">Clareza</label><output id="rpresO"></output></div><input type="range" id="rpres" min="0" max="10" step="1">
+  <div class="sw"><label for="rxp">Processar voz recebida (volume extra e clareza)</label><input type="checkbox" id="rxp"></div>
+
+  <h3>Avançado</h3>
+  <label class="mut" for="br">Qualidade da transmissão</label>
+  <select id="br"><option value="24">24 kbps (economiza)</option><option value="32">32 kbps</option><option value="48">48 kbps (recomendado)</option><option value="64">64 kbps (máxima)</option></select>
+  <div class="sw"><label for="ns">Supressão de ruído do celular</label><input type="checkbox" id="ns"></div>
+  <div class="sw"><label for="ec">Cancelamento de eco</label><input type="checkbox" id="ec"></div>
+  <div class="sw"><label for="agc">Ganho automático do celular (aumenta o vento no silêncio)</label><input type="checkbox" id="agc"></div>
+  <details><summary>Servidor TURN (opcional, para internet em operadoras que bloqueiam)</summary>
+    <input type="text" id="turnUrl" placeholder="turn:servidor:3478" autocomplete="off"><br><br>
+    <input type="text" id="turnUser" placeholder="usuário" autocomplete="off"><br><br>
+    <input type="password" id="turnPass" placeholder="senha" autocomplete="off">
+  </details>
+  <button class="sm" id="bReset">Restaurar padrão</button>
+</div>
 
 <audio id="remote" autoplay playsinline></audio>
 </main>
 
 <script src="qrcode.js"></script>
 <script src="jsQR.js"></script>
+<script src="mqtt.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
-let pc, local, role, wake, t0, tick, scanning = false, camStream, ac;
-
-const show = id => { document.querySelectorAll('.step').forEach(s => s.classList.toggle('on', s.id === id)); if (id !== 's-scan') stopCam(); };
-
-// ---------- código compacto (SDP comprimido) ----------
-const slim = sdp => sdp.split('\r\n').filter(l => !/^a=extmap|^a=candidate:.* tcp |^a=ice-options|^a=msid-semantic/.test(l)).join('\r\n');
-const b64u = u8 => { let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const rid = (n = 8) => b64u(crypto.getRandomValues(new Uint8Array(n)));
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} } };
+function b64u(u8){ let s = ''; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 const unb64u = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
-async function pipe(u8, T){ const st = new Blob([u8]).stream().pipeThrough(new T('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
-async function encode(type, sdp){
-  const raw = new TextEncoder().encode(slim(sdp));
-  if (window.CompressionStream) return 'IG' + type + 'z' + b64u(await pipe(raw, CompressionStream));
-  return 'IG' + type + 'r' + b64u(raw);
+
+// ================= configurações =================
+const PRESETS = {
+  cidade:  { hpf: 120, gate: -55, gain: 1.0, pres: 3, ratio: 3, lpf: 7500, agc: true },
+  estrada: { hpf: 220, gate: -45, gain: 1.5, pres: 5, ratio: 5, lpf: 6500, agc: false },
+  vento:   { hpf: 320, gate: -36, gain: 2.0, pres: 7, ratio: 8, lpf: 5500, agc: false }
+};
+const DEF = { preset: 'estrada', ...PRESETS.estrada, vol: 1.6, rpres: 4, rxp: true, br: 48, ns: true, ec: true, micId: '', outId: '', turnUrl: '', turnUser: '', turnPass: '' };
+let S = { ...DEF, ...(store.get('ig-set') || {}) };
+const save = () => store.set('ig-set', S);
+let P = store.get('ig-pair'); // {room,key,role}
+const me = rid();
+
+// ================= motor de áudio =================
+const GATE = `class G extends AudioWorkletProcessor{
+ static get parameterDescriptors(){return[{name:'threshold',defaultValue:-45},{name:'floor',defaultValue:0.06}]}
+ constructor(){super();this.e=0;this.g=1;this.h=0;this.n=0;this.pk=0}
+ process(I,O,p){const i=I[0]&&I[0][0],o=O[0][0];if(!i){return true}
+  const th=Math.pow(10,p.threshold[0]/20),fl=p.floor[0],sr=sampleRate,hold=0.35*sr;
+  const a=1-Math.exp(-1/(0.004*sr)),r=1-Math.exp(-1/(0.18*sr)),dec=Math.exp(-1/(0.02*sr));
+  let e=this.e,g=this.g,h=this.h,pk=this.pk;
+  for(let k=0;k<i.length;k++){const x=Math.abs(i[k]);e=x>e?x:e*dec;if(e>pk)pk=e;
+   if(e>th)h=hold;else if(h>0)h--;const t=h>0?1:fl;g+=(t-g)*(t>g?a:r);o[k]=i[k]*g}
+  this.e=e;this.g=g;this.h=h;this.pk=pk;
+  if(++this.n>=30){this.n=0;this.port.postMessage({db:20*Math.log10(pk+1e-9),open:h>0});this.pk=0}
+  return true}}
+registerProcessor('gate',G);`;
+
+let ac, raw, src, N = {}, dest, sendStream, workletOK = false, rx = {}, remoteStream, gateDB = [], calibrating = null;
+
+async function ensureAC(){
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  if (ac.state !== 'running') await ac.resume().catch(() => {});
+  if (!workletOK && ac.audioWorklet) {
+    try { await ac.audioWorklet.addModule(URL.createObjectURL(new Blob([GATE], { type: 'application/javascript' }))); workletOK = true; } catch (e) {}
+  }
+  if (!dest) buildChain();
+}
+function buildChain(){
+  const bq = (type, f, q, g) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; if (q) b.Q.value = q; if (g != null) b.gain.value = g; return b; };
+  N.hp1 = bq('highpass', 200, 0.707); N.hp2 = bq('highpass', 200, 0.707);
+  N.lp = bq('lowpass', 6500, 0.707);
+  N.pres = bq('peaking', 2600, 1.0, 5);
+  N.body = bq('peaking', 1000, 0.8, 1);
+  N.comp = ac.createDynamicsCompressor(); N.comp.knee.value = 8; N.comp.attack.value = 0.004; N.comp.release.value = 0.15;
+  N.gain = ac.createGain();
+  N.lim = ac.createDynamicsCompressor(); N.lim.threshold.value = -4; N.lim.knee.value = 0; N.lim.ratio.value = 20; N.lim.attack.value = 0.001; N.lim.release.value = 0.08;
+  N.mon = ac.createGain(); N.mon.gain.value = 0;
+  dest = ac.createMediaStreamDestination(); sendStream = dest.stream;
+  N.hp1.connect(N.hp2); N.hp2.connect(N.lp); N.lp.connect(N.pres); N.pres.connect(N.body);
+  if (workletOK) {
+    N.gate = new AudioWorkletNode(ac, 'gate', { outputChannelCount: [1] });
+    N.gate.port.onmessage = e => onGate(e.data);
+    N.body.connect(N.gate); N.gate.connect(N.comp);
+  } else N.body.connect(N.comp);
+  N.comp.connect(N.gain); N.gain.connect(N.lim); N.lim.connect(dest); N.lim.connect(N.mon); N.mon.connect(ac.destination);
+  N.an = ac.createAnalyser(); N.an.fftSize = 512; N.lim.connect(N.an);
+  meterLoop(N.an, [$('mMe'), $('mTest')]);
+  applyAudio();
+}
+function applyAudio(){
+  if (!N.hp1) return;
+  const t = ac.currentTime, set = (p, v) => p.setTargetAtTime(v, t, 0.03);
+  set(N.hp1.frequency, S.hpf); set(N.hp2.frequency, S.hpf);
+  set(N.lp.frequency, S.lpf || 6500);
+  set(N.pres.gain, S.pres);
+  set(N.comp.ratio, S.ratio); set(N.comp.threshold, S.ratio > 1 ? -26 : 0);
+  set(N.gain.gain, S.gain * (S.ratio > 1 ? 1 + S.ratio / 10 : 1));
+  if (N.gate) set(N.gate.parameters.get('threshold'), S.gate);
+  set(N.mon.gain, $('mon').checked ? 1 : 0);
+  if (rx.vol) { set(rx.vol.gain, S.vol); set(rx.pres.gain, S.rpres); }
+}
+function onGate(d){
+  $('gateDot').classList.toggle('on', d.open); $('gateDot2').classList.toggle('on', d.open);
+  if (calibrating) calibrating.push(d.db);
+}
+async function openMic(){
+  const c = { echoCancellation: S.ec, noiseSuppression: S.ns, autoGainControl: S.agc, channelCount: 1 };
+  if (S.micId) c.deviceId = { exact: S.micId };
+  let s;
+  try { s = await navigator.mediaDevices.getUserMedia({ audio: c }); }
+  catch (e) { if (!S.micId) throw e; delete c.deviceId; S.micId = ''; save(); s = await navigator.mediaDevices.getUserMedia({ audio: c }); }
+  if (raw) raw.getTracks().forEach(t => t.stop());
+  if (src) src.disconnect();
+  raw = s; src = ac.createMediaStreamSource(raw); src.connect(N.hp1);
+  if (muted) raw.getAudioTracks().forEach(t => t.enabled = false);
+  listDevices();
+}
+async function audioOn(){ await ensureAC(); if (!raw || raw.getAudioTracks()[0].readyState === 'ended') await openMic(); }
+function audioOff(){ if (raw) raw.getTracks().forEach(t => t.stop()); raw = null; if (src) src.disconnect(); src = null; $('mon').checked = false; applyAudio(); }
+
+function attachRemote(stream){
+  remoteStream = stream;
+  const el = $('remote'); el.srcObject = stream;
+  if (rx.src) { rx.src.disconnect(); rx.src = null; }
+  if (S.rxp && ac) {
+    el.muted = true; // Chrome só entrega o áudio ao Web Audio se o elemento estiver tocando
+    if (!rx.vol) {
+      rx.hp = ac.createBiquadFilter(); rx.hp.type = 'highpass'; rx.hp.frequency.value = 140;
+      rx.pres = ac.createBiquadFilter(); rx.pres.type = 'peaking'; rx.pres.frequency.value = 3000; rx.pres.Q.value = 0.9;
+      rx.comp = ac.createDynamicsCompressor(); rx.comp.threshold.value = -30; rx.comp.ratio.value = 3; rx.comp.knee.value = 10;
+      rx.vol = ac.createGain();
+      rx.lim = ac.createDynamicsCompressor(); rx.lim.threshold.value = -3; rx.lim.ratio.value = 20; rx.lim.attack.value = 0.001; rx.lim.knee.value = 0;
+      rx.an = ac.createAnalyser(); rx.an.fftSize = 512;
+      rx.hp.connect(rx.pres); rx.pres.connect(rx.comp); rx.comp.connect(rx.vol); rx.vol.connect(rx.lim); rx.lim.connect(ac.destination); rx.lim.connect(rx.an);
+      meterLoop(rx.an, [$('mThem')]);
+      applyAudio();
+    }
+    rx.src = ac.createMediaStreamSource(stream); rx.src.connect(rx.hp);
+  } else {
+    el.muted = false;
+    if (ac && !rx.an2) { rx.an2 = ac.createAnalyser(); rx.an2.fftSize = 512; meterLoop(rx.an2, [$('mThem')]); }
+    if (ac) { rx.src = ac.createMediaStreamSource(stream); rx.src.connect(rx.an2); }
+  }
+  el.play().catch(() => $('bSound').hidden = false);
+  applyOutput();
+}
+function meterLoop(an, els){
+  const d = new Uint8Array(an.fftSize);
+  (function f(){ an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); const w = Math.min(100, m * 1.5) + '%'; els.forEach(e => e.style.width = w); requestAnimationFrame(f); })();
+}
+
+// ---------- dispositivos ----------
+async function listDevices(){
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  const ds = await navigator.mediaDevices.enumerateDevices();
+  const fill = (sel, kind, cur, def) => {
+    const list = ds.filter(d => d.kind === kind);
+    sel.innerHTML = '';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = def; sel.appendChild(o0);
+    list.forEach((d, i) => { if (d.deviceId === 'default' || !d.deviceId) return; const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || (kind === 'audioinput' ? 'Microfone ' : 'Saída ') + (i + 1); sel.appendChild(o); });
+    sel.value = cur; if (sel.value !== cur) sel.value = '';
+    return list.length;
+  };
+  fill($('micSel'), 'audioinput', S.micId, 'Padrão do sistema (recomendado)');
+  const canOut = (window.AudioContext && 'setSinkId' in AudioContext.prototype) || 'setSinkId' in HTMLMediaElement.prototype;
+  const nOut = fill($('outSel'), 'audiooutput', S.outId, 'Padrão do sistema');
+  $('outBox').hidden = !(canOut && nOut > 1);
+  $('outNote').hidden = !$('outBox').hidden;
+}
+async function applyOutput(){
+  const id = S.outId || '';
+  try { if (ac && ac.setSinkId) await ac.setSinkId(id); } catch (e) {}
+  try { const el = $('remote'); if (el.setSinkId) await el.setSinkId(id); } catch (e) {}
+}
+
+// ================= código QR =================
+const slim = sdp => sdp.split('\r\n').filter(l => !/^a=extmap|^a=candidate:.* tcp |^a=ice-options|^a=msid-semantic/.test(l)).join('\r\n');
+async function pipe(u8, T){ return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new T('deflate-raw'))).arrayBuffer()); }
+async function encode(obj){
+  if (obj.s) obj.s = slim(obj.s);
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  return window.CompressionStream ? 'IG2z' + b64u(await pipe(raw, CompressionStream)) : 'IG2r' + b64u(raw);
 }
 async function decode(code){
-  code = code.trim();
-  const m = /^IG([oa])([zr])(.+)$/.exec(code);
-  if (!m) throw new Error('Código não reconhecido');
-  let u8 = unb64u(m[3]);
-  if (m[2] === 'z') u8 = await pipe(u8, DecompressionStream);
-  let sdp = new TextDecoder().decode(u8);
-  if (!sdp.endsWith('\r\n')) sdp += '\r\n';
-  return { type: m[1] === 'o' ? 'offer' : 'answer', sdp };
+  const m = /^IG2([zr])(.+)$/.exec(code.trim());
+  if (!m) throw new Error('Código não reconhecido. Os dois celulares estão com a versão nova do app?');
+  let u8 = unb64u(m[2]); if (m[1] === 'z') u8 = await pipe(u8, DecompressionStream);
+  const o = JSON.parse(new TextDecoder().decode(u8)); if (o.s && !o.s.endsWith('\r\n')) o.s += '\r\n';
+  return o;
 }
 
-// ---------- WebRTC ----------
-async function getMic(){
-  local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
-  meter(local, $('mMe'));
+// ================= WebRTC =================
+let pc, dc, sender, sid, offerId, started = false, phase = 'idle', t0 = 0, tick, wake, muted = false;
+let tries = 0, lastTry = 0, recovering = false, badSince = 0, lastHello = 0, watch, wasConnected = false;
+const ICE = () => { const s = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }]; if (S.turnUrl) s.push({ urls: S.turnUrl.trim(), username: S.turnUser, credential: S.turnPass }); return s; };
+const connected = () => pc && (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed');
+
+function opus(sdp){
+  const m = /a=rtpmap:(\d+) opus\/48000/i.exec(sdp); if (!m) return sdp;
+  const pt = m[1], want = `minptime=10;useinbandfec=1;usedtx=0;stereo=0;sprop-stereo=0;maxaveragebitrate=${S.br * 1000};maxplaybackrate=48000`;
+  const re = new RegExp(`a=fmtp:${pt} [^\\r\\n]*`);
+  return re.test(sdp) ? sdp.replace(re, `a=fmtp:${pt} ${want}`) : sdp.replace(m[0], `${m[0]}\r\na=fmtp:${pt} ${want}`);
 }
-function newPC(){
-  pc = new RTCPeerConnection({ iceServers: [] });
-  local.getTracks().forEach(t => pc.addTrack(t, local));
-  pc.ontrack = e => { const a = $('remote'); a.srcObject = e.streams[0]; a.play().catch(() => $('bSound').hidden = false); meter(e.streams[0], $('mThem')); };
-  pc.onconnectionstatechange = onState;
-  pc.oniceconnectionstatechange = onState;
+function newPC(id){
+  if (pc) { try { pc.close(); } catch (e) {} }
+  sid = id;
+  pc = new RTCPeerConnection({ iceServers: ICE(), bundlePolicy: 'max-bundle' });
+  sender = pc.addTrack(sendStream.getAudioTracks()[0], sendStream);
+  dc = pc.createDataChannel('sig', { negotiated: true, id: 0 });
+  dc.onmessage = e => { try { onSig(JSON.parse(e.data)); } catch (x) {} };
+  pc.ontrack = e => attachRemote(e.streams[0] || new MediaStream([e.track]));
+  pc.oniceconnectionstatechange = onState; pc.onconnectionstatechange = onState;
 }
 function gathered(){
   return new Promise(res => {
-    if (pc.iceGatheringState === 'complete') return res();
-    const to = setTimeout(res, 3000);
-    pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(to); res(); } });
+    setTimeout(() => {
+      if (pc.iceGatheringState === 'complete') return res();
+      const to = setTimeout(res, 2500);
+      pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(to); res(); } });
+    }, 60);
   });
 }
-async function showCode(type, title, hint){
-  await gathered();
-  const code = await encode(type, pc.localDescription.sdp);
+async function makeOffer(restart){
+  const o = await pc.createOffer(restart ? { iceRestart: true } : {});
+  await pc.setLocalDescription({ type: 'offer', sdp: opus(o.sdp) });
+  await gathered(); return pc.localDescription.sdp;
+}
+async function makeAnswer(sdp){
+  await pc.setRemoteDescription({ type: 'offer', sdp: opus(sdp) });
+  const a = await pc.createAnswer();
+  await pc.setLocalDescription({ type: 'answer', sdp: opus(a.sdp) });
+  await gathered(); return pc.localDescription.sdp;
+}
+async function tuneSender(){
+  try {
+    const p = sender.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+    p.encodings[0].maxBitrate = S.br * 1000; p.encodings[0].priority = 'high'; p.encodings[0].networkPriority = 'high';
+    await sender.setParameters(p);
+  } catch (e) {}
+}
+
+// ---------- sinalização (canal de dados + MQTT criptografado) ----------
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+let mq = [], ckey, seen = new Set(), chain = Promise.resolve();
+const topic = () => 'igarupa/v2/' + P.room;
+async function key(){ return ckey ||= await crypto.subtle.importKey('raw', unb64u(P.key), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+async function seal(txt){ const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await key(), new TextEncoder().encode(txt))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return b64u(o); }
+async function open(s){ const u = unb64u(s); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, await key(), u.slice(12))); }
+function startMQTT(){
+  if (mq.length || !P || !window.mqtt) return;
+  ckey = null;
+  const q = new URLSearchParams(location.search).get('broker');
+  (q ? [q] : BROKERS).forEach(url => {
+    try {
+      const c = mqtt.connect(url, { clientId: 'ig' + rid(6), reconnectPeriod: 4000, connectTimeout: 8000, keepalive: 20, clean: true });
+      c.on('connect', () => { c.subscribe(topic()); sigInfo(); });
+      c.on('close', sigInfo); c.on('error', () => {});
+      c.on('message', (t, b) => open(b.toString()).then(j => onSig(JSON.parse(j))).catch(() => {}));
+      mq.push(c);
+    } catch (e) {}
+  });
+}
+function stopMQTT(){ mq.forEach(c => { try { c.end(true); } catch (e) {} }); mq = []; }
+function sigInfo(){ const n = mq.filter(c => c.connected).length; $('sigInfo').textContent = n ? `Canal de reconexão pela internet: ativo (${n})` : 'Canal de reconexão pela internet: sem sinal agora'; }
+function sig(m){
+  Object.assign(m, { id: rid(), from: me, sid: m.sid || sid, ts: Date.now() });
+  const j = JSON.stringify(m);
+  if (dc && dc.readyState === 'open') { try { dc.send(j); } catch (e) {} }
+  if (mq.some(c => c.connected)) seal(j).then(s => mq.forEach(c => c.connected && c.publish(topic(), s))).catch(() => {});
+}
+function onSig(m){
+  if (!m || m.from === me || seen.has(m.id) || !started) return;
+  seen.add(m.id); if (Math.abs(Date.now() - m.ts) > 90000) return;
+  chain = chain.then(() => handle(m)).catch(e => console.warn(e));
+}
+async function handle(m){
+  if (m.t === 'hello' && P.role === 'A' && phase === 'live' && !connected()) recover();
+  else if (m.t === 'offer' && P.role === 'B') {
+    if (phase === 'qr') phase = 'live';
+    if (!pc || m.sid !== sid || pc.signalingState === 'closed') newPC(m.sid);
+    else if (pc.signalingState !== 'stable') await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+    const sdp = await makeAnswer(m.sdp);
+    sig({ t: 'answer', sdp, oid: m.oid });
+  } else if (m.t === 'answer' && P.role === 'A' && m.sid === sid && m.oid === offerId && pc.signalingState === 'have-local-offer') {
+    await pc.setRemoteDescription({ type: 'answer', sdp: opus(m.sdp) });
+  }
+}
+async function recover(){
+  if (P.role !== 'A' || !started || recovering || phase !== 'live') return;
+  const wait = Math.min(1500 * (tries + 1), 8000);
+  if (Date.now() - lastTry < wait) return;
+  recovering = true; lastTry = Date.now(); tries++;
+  try {
+    const full = !pc || pc.signalingState === 'closed' || (tries > 2 && tries % 3 === 0);
+    if (full) newPC(rid());
+    else if (pc.signalingState === 'have-local-offer') await pc.setLocalDescription({ type: 'rollback' });
+    offerId = rid();
+    const sdp = await makeOffer(!full);
+    sig({ t: 'offer', sdp, oid: offerId });
+  } catch (e) { console.warn(e); }
+  recovering = false;
+}
+function watchdog(){
+  if (!started) return;
+  if (connected()) { tries = 0; badSince = 0; return; }
+  if (phase !== 'live') return;
+  const now = Date.now(); badSince ||= now;
+  if (P.role === 'A' && now - badSince > 2500) recover();
+  if (P.role === 'B' && now - lastHello > 3000) { lastHello = now; sig({ t: 'hello' }); }
+}
+
+// ---------- estado e tela ----------
+function onState(){
+  if (!pc) return;
+  const st = $('status');
+  if (connected()) {
+    phase = 'live'; wasConnected = true;
+    if (!$('s-call').classList.contains('on')) goCall();
+    st.textContent = 'Conectado'; st.style.color = 'var(--ok)';
+    if (!t0) { t0 = Date.now(); tick = setInterval(() => { const x = Math.floor((Date.now() - t0) / 1000); $('timer').textContent = String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); pathInfo(); }, 1000); }
+    tuneSender(); pathInfo();
+  } else if (phase === 'live' && started) {
+    st.textContent = wasConnected ? 'Reconectando…' : 'Procurando o parceiro…'; st.style.color = 'var(--acc)'; $('via').textContent = ' ';
+  }
+}
+let lastPath = 0;
+async function pathInfo(){
+  if (!connected() || Date.now() - lastPath < 2500) return; lastPath = Date.now();
+  try {
+    const r = await pc.getStats(); let pair, loc, rem;
+    r.forEach(s => { if (s.type === 'transport' && s.selectedCandidatePairId) pair = r.get(s.selectedCandidatePairId); });
+    if (!pair) r.forEach(s => { if (s.type === 'candidate-pair' && s.nominated && s.state === 'succeeded') pair = s; });
+    if (!pair) return;
+    loc = r.get(pair.localCandidateId); rem = r.get(pair.remoteCandidateId);
+    const direct = loc?.candidateType === 'host' && rem?.candidateType === 'host';
+    const relay = loc?.candidateType === 'relay' || rem?.candidateType === 'relay';
+    const ms = pair.currentRoundTripTime != null ? ` · ${Math.round(pair.currentRoundTripTime * 1000)} ms` : '';
+    $('via').textContent = (direct ? 'Direto pelo Wi-Fi / hotspot' : relay ? 'Pela internet (TURN)' : 'Pela internet') + ms;
+  } catch (e) {}
+}
+const show = id => { document.querySelectorAll('.step').forEach(s => s.classList.toggle('on', s.id === id)); if (id !== 's-scan') stopCam(); placePanel(id); };
+function placePanel(id){ const p = $('panel'); if (id === 's-call') $('slotCall').appendChild(p); else if (id === 's-test') $('slotTest').appendChild(p); else document.querySelector('main').appendChild(p); p.hidden = !(id === 's-call' || id === 's-test'); if (id === 's-call') { p.open = false; } }
+function goCall(){ show('s-call'); keepAwake(); sigInfo(); }
+async function keepAwake(){ try { if ('wakeLock' in navigator && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && started) keepAwake(); });
+['online'].forEach(ev => addEventListener(ev, () => { if (started && !connected()) { lastTry = 0; badSince = 1; } }));
+navigator.connection?.addEventListener?.('change', () => { if (started && !connected()) { lastTry = 0; } });
+
+async function begin(){
+  $('homeErr').textContent = '';
+  try { await audioOn(); } catch (e) { $('homeErr').textContent = 'Não consegui acessar o microfone: ' + e.message; return false; }
+  started = true; tries = 0; lastTry = 0; badSince = 0; wasConnected = false; seen = new Set();
+  clearInterval(watch); watch = setInterval(watchdog, 1000);
+  return true;
+}
+async function startQR(role){
+  if (!await begin()) return;
+  phase = 'qr';
+  if (role === 'A') {
+    P = { room: rid(16), key: rid(32), role: 'A' }; store.set('ig-pair', P); stopMQTT(); startMQTT();
+    newPC(rid()); offerId = rid();
+    const sdp = await makeOffer(false);
+    $('bNext').hidden = false;
+    await showCode({ t: 'o', s: sdp, r: P.room, k: P.key, i: sid, o: offerId }, 'Passo 1: mostre este código', 'O celular B toca em "Entrar" e lê este QR. Depois toque no botão abaixo.');
+  } else {
+    $('scanTitle').textContent = 'Passo 1: leia o QR do celular A';
+    startScan();
+  }
+}
+async function showCode(obj, title, hint){
+  const code = await encode(obj);
   $('codeOut').value = code;
   const q = qrcode(0, 'L'); q.addData(code, 'Byte'); q.make();
   $('qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
   $('showTitle').textContent = title; $('showHint').textContent = hint;
   show('s-show');
 }
-
-async function start(asRole){
-  $('homeErr').textContent = '';
-  role = asRole;
-  try { await getMic(); } catch (e) { $('homeErr').textContent = 'Não consegui acessar o microfone: ' + e.message; return; }
-  newPC();
-  if (role === 'host') {
-    await pc.setLocalDescription(await pc.createOffer());
-    $('bNext').hidden = false;
-    await showCode('o', 'Passo 1: mostre este código', 'Peça para o outro celular tocar em "Entrar" e ler este QR. Depois toque no botão abaixo.');
-  } else {
-    $('scanTitle').textContent = 'Passo 1: leia o QR do celular que criou';
-    startScan();
-  }
-}
-
 async function useCode(code){
   try {
     const d = await decode(code);
-    if (role === 'guest' && d.type !== 'offer') throw new Error('Este é o código de resposta. Leia o primeiro código, do celular que tocou em "Criar".');
-    if (role === 'host' && d.type !== 'answer') throw new Error('Este é o seu próprio código. Leia o QR que apareceu no outro celular.');
-    await pc.setRemoteDescription(d);
-    if (role === 'guest') {
-      await pc.setLocalDescription(await pc.createAnswer());
+    if (!P || P.role !== 'A' || phase !== 'qr' || $('scanTitle').dataset.r !== 'A') {
+      if (d.t !== 'o') throw new Error('Este é o código de resposta. Leia primeiro o QR do celular A.');
+      P = { room: d.r, key: d.k, role: 'B' }; store.set('ig-pair', P); stopMQTT(); startMQTT();
+      newPC(d.i);
+      const sdp = await makeAnswer(d.s);
       $('bNext').hidden = true;
-      await showCode('a', 'Passo 2: mostre este código', 'Agora o outro celular lê este QR. A conversa começa sozinha.');
+      await showCode({ t: 'a', s: sdp, i: sid, o: d.o }, 'Passo 2: mostre este código', 'Agora o celular A lê este QR. A conversa começa sozinha.');
     } else {
+      if (d.t !== 'a') throw new Error('Este é o seu próprio código. Leia o QR que apareceu no celular B.');
+      if (d.i !== sid) throw new Error('Este código é de outro pareamento. Recomecem.');
+      await pc.setRemoteDescription({ type: 'answer', sdp: opus(d.s) });
       goCall();
     }
   } catch (e) { $('scanErr').textContent = e.message; scanning = true; loopScan(); }
 }
+async function startAuto(){
+  if (!P || !await begin()) return;
+  phase = 'live'; startMQTT(); goCall(); onState();
+  $('status').textContent = 'Procurando o parceiro…'; $('status').style.color = 'var(--acc)';
+  if (P.role === 'A') { newPC(rid()); }
+}
+function hang(){
+  started = false; phase = 'idle'; clearInterval(watch); stopCam();
+  if (pc) try { pc.close(); } catch (e) {} pc = null; dc = null;
+  stopMQTT(); audioOff();
+  clearInterval(tick); t0 = 0; $('timer').textContent = '00:00'; $('via').textContent = ' ';
+  $('status').textContent = 'Conectando…'; $('status').style.color = '';
+  if (wake) wake.release().catch(() => {}); wake = null;
+  muted = false; $('bMute').textContent = 'Mudo'; $('bMute').classList.remove('pri');
+  homeUI(); show('s-home');
+}
 
-// ---------- câmera / QR ----------
+// ---------- câmera ----------
+let scanning = false, camStream;
 async function startScan(){
-  $('scanErr').textContent = ''; $('codeIn').value = '';
-  show('s-scan');
+  $('scanErr').textContent = ''; $('codeIn').value = ''; show('s-scan');
   try {
     camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    const v = $('cam'); v.srcObject = camStream; await v.play();
-    scanning = true; loopScan();
+    const v = $('cam'); v.srcObject = camStream; await v.play(); scanning = true; loopScan();
   } catch (e) { $('scanErr').textContent = 'Câmera indisponível. Use a opção de colar o código.'; }
 }
 const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
@@ -193,8 +554,7 @@ function loopScan(){
   if (!scanning) return;
   const v = $('cam');
   if (v.readyState >= 2) {
-    const s = Math.min(v.videoWidth, v.videoHeight, 900);
-    const k = s / Math.min(v.videoWidth, v.videoHeight);
+    const k = Math.min(1, 900 / Math.min(v.videoWidth, v.videoHeight));
     cv.width = Math.round(v.videoWidth * k); cv.height = Math.round(v.videoHeight * k);
     cx.drawImage(v, 0, 0, cv.width, cv.height);
     const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
@@ -204,60 +564,63 @@ function loopScan(){
 }
 function stopCam(){ scanning = false; if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; } }
 
-// ---------- chamada ----------
-function goCall(){
-  show('s-call');
-  keepAwake();
+// ---------- painel ----------
+const SL = { hpf: v => v + ' Hz', gate: v => v + ' dB', gain: v => (+v).toFixed(1) + '×', pres: v => '+' + v + ' dB', ratio: v => v == 1 ? 'desl.' : v + ':1', vol: v => (+v).toFixed(1) + '×', rpres: v => '+' + v + ' dB' };
+function panelUI(){
+  for (const k in SL) { $(k).value = S[k]; $(k + 'O').textContent = SL[k](S[k]); }
+  ['rxp', 'ns', 'ec', 'agc'].forEach(k => $(k).checked = !!S[k]);
+  $('br').value = S.br; ['turnUrl', 'turnUser', 'turnPass'].forEach(k => $(k).value = S[k]);
+  document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.p === S.preset));
 }
-function onState(){
-  if (!pc) return;
-  const s = pc.connectionState || pc.iceConnectionState;
-  const st = $('status');
-  if (s === 'connected' || pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
-    if ($('s-call').classList.contains('on') === false) goCall();
-    st.textContent = 'Conectado'; st.style.color = 'var(--ok)';
-    if (!t0) { t0 = Date.now(); tick = setInterval(() => { const x = Math.floor((Date.now() - t0) / 1000); $('timer').textContent = String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); }, 1000); }
-  } else if (s === 'disconnected') { st.textContent = 'Sinal fraco, tentando…'; st.style.color = 'var(--acc)'; }
-  else if (s === 'failed') { st.textContent = 'Conexão perdida. Desligue e pareie de novo.'; st.style.color = 'var(--bad)'; }
-}
-async function keepAwake(){
-  try { if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); } catch (e) {}
-}
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && pc && (!wake || wake.released)) keepAwake(); });
+for (const k in SL) $(k).addEventListener('input', () => { S[k] = +$(k).value; if (k !== 'vol' && k !== 'rpres') S.preset = ''; save(); panelUI(); applyAudio(); });
+document.querySelectorAll('#presets button').forEach(b => b.onclick = async () => {
+  const p = PRESETS[b.dataset.p], agcChanged = p.agc !== S.agc;
+  Object.assign(S, p, { preset: b.dataset.p }); save(); panelUI(); applyAudio();
+  if (agcChanged && raw) await openMic().catch(() => {});
+});
+['ns', 'ec', 'agc'].forEach(k => $(k).onchange = async () => { S[k] = $(k).checked; save(); if (raw) await openMic().catch(e => $('calInfo').textContent = e.message); });
+$('rxp').onchange = () => { S.rxp = $('rxp').checked; save(); if (remoteStream) attachRemote(remoteStream); };
+$('br').onchange = () => { S.br = +$('br').value; save(); if (sender) tuneSender(); };
+['turnUrl', 'turnUser', 'turnPass'].forEach(k => $(k).onchange = () => { S[k] = $(k).value.trim(); save(); });
+$('mon').onchange = applyAudio;
+$('micSel').onchange = async () => { S.micId = $('micSel').value; save(); if (raw) await openMic().catch(e => $('calInfo').textContent = e.message); };
+$('outSel').onchange = () => { S.outId = $('outSel').value; save(); applyOutput(); };
+$('bReset').onclick = () => { const keep = { micId: S.micId, outId: S.outId, turnUrl: S.turnUrl, turnUser: S.turnUser, turnPass: S.turnPass }; S = { ...DEF, ...keep }; save(); panelUI(); applyAudio(); if (raw) openMic().catch(() => {}); };
+$('bCal').onclick = () => {
+  if (!N.gate || !raw) { $('calInfo').textContent = 'Inicie o teste ou a conversa primeiro.'; return; }
+  calibrating = []; $('calInfo').textContent = 'Medindo… fique em silêncio (de preferência com o vento real).';
+  setTimeout(() => {
+    const v = calibrating.filter(Number.isFinite).sort((a, b) => a - b); calibrating = null;
+    if (v.length < 5) { $('calInfo').textContent = 'Não consegui medir. Tente de novo.'; return; }
+    const p90 = v[Math.floor(v.length * 0.9)];
+    S.gate = Math.round(Math.max(-75, Math.min(-15, p90 + 6))); S.preset = ''; save(); panelUI(); applyAudio();
+    $('calInfo').textContent = `Ruído medido: ${Math.round(p90)} dB. Portão ajustado para ${S.gate} dB.`;
+  }, 3000);
+};
 
-function meter(stream, el){
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const an = ac.createAnalyser(); an.fftSize = 512;
-    ac.createMediaStreamSource(stream).connect(an);
-    const d = new Uint8Array(an.fftSize);
-    (function f(){ an.getByteTimeDomainData(d); let m = 0; for (const v of d) m = Math.max(m, Math.abs(v - 128)); el.style.width = Math.min(100, m * 1.6) + '%'; requestAnimationFrame(f); })();
-  } catch (e) {}
+// ---------- botões ----------
+function homeUI(){
+  const has = !!(P && P.room);
+  $('pairedBox').hidden = !has; $('bForget').hidden = !has; $('howBox').hidden = has;
+  if (has) $('roleTag').textContent = P.role === 'A' ? 'A (cria)' : 'B (entra)';
 }
-
-function hang(){
-  stopCam();
-  if (pc) pc.close(); pc = null;
-  if (local) local.getTracks().forEach(t => t.stop()); local = null;
-  clearInterval(tick); t0 = null; $('timer').textContent = '00:00';
-  $('status').textContent = 'Conectando…'; $('status').style.color = '';
-  if (wake) wake.release().catch(() => {}); wake = null;
-  $('bMute').textContent = 'Mudo';
-  show('s-home');
-}
-
-$('bCreate').onclick = () => { ac?.resume(); start('host'); };
-$('bJoin').onclick = () => { ac?.resume(); start('guest'); };
-$('bNext').onclick = () => { $('scanTitle').textContent = 'Passo 3: leia o QR de resposta do outro celular'; startScan(); };
+$('bCreate').onclick = () => { $('scanTitle').dataset.r = 'A'; startQR('A'); };
+$('bJoin').onclick = () => { $('scanTitle').dataset.r = 'B'; startQR('B'); };
+$('bAuto').onclick = startAuto;
+$('bForget').onclick = () => { store.del('ig-pair'); P = null; homeUI(); };
+$('bNext').onclick = () => { $('scanTitle').textContent = 'Passo 3: leia o QR de resposta do celular B'; startScan(); };
 $('bPaste').onclick = () => { scanning = false; useCode($('codeIn').value); };
 $('bCopy').onclick = () => { const t = $('codeOut'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).catch(() => document.execCommand('copy')); };
 $('bCancel1').onclick = hang; $('bCancel2').onclick = hang; $('bHang').onclick = hang;
-$('bMute').onclick = () => { if (!local) return; const t = local.getAudioTracks()[0]; t.enabled = !t.enabled; $('bMute').textContent = t.enabled ? 'Mudo' : 'Mudo ativado (toque para falar)'; $('bMute').classList.toggle('pri', !t.enabled); };
-$('bSound').onclick = () => { $('remote').play().then(() => $('bSound').hidden = true).catch(() => {}); ac?.resume(); };
+$('bMute').onclick = () => { if (!raw) return; muted = !muted; raw.getAudioTracks().forEach(t => t.enabled = !muted); $('bMute').textContent = muted ? 'Mudo ativado (toque para falar)' : 'Mudo'; $('bMute').classList.toggle('pri', muted); };
+$('bSound').onclick = () => { ac?.resume(); $('remote').play().then(() => $('bSound').hidden = true).catch(() => {}); };
+$('bTest').onclick = async () => { try { await audioOn(); show('s-test'); } catch (e) { $('homeErr').textContent = 'Não consegui acessar o microfone: ' + e.message; } };
+$('bBack').onclick = () => { if (!started) audioOff(); show('s-home'); };
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => { $('offl').textContent = 'Pronto para uso offline.'; }).catch(() => {});
-if (!window.RTCPeerConnection || !navigator.mediaDevices) $('homeErr').textContent = 'Este navegador não suporta chamadas. Use o Chrome (Android) ou o Safari (iPhone), por um link https.';
-window.__ig = { encode, decode, get pc(){ return pc; } };
+panelUI(); homeUI(); placePanel('s-home');
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => $('offl').textContent = 'Pronto para uso offline.').catch(() => {});
+if (!window.RTCPeerConnection || !navigator.mediaDevices) $('homeErr').textContent = 'Este navegador não suporta chamadas. Use o Chrome por um link https.';
+window.__ig = { get pc(){ return pc; }, get P(){ return P; }, connected, recover, get phase(){ return phase; }, get S(){ return S; }, kill(){ pc && pc.close(); } };
 }
 </script>
 </body>
